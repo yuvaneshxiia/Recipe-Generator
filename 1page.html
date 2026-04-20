@@ -1,0 +1,375 @@
+<!-- PROJECT: What Can I Cook? -->
+<!-- FIXED VERSION: findRecipes ReferenceError solved -->
+
+<!-- FILE: index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>What Can I Cook?</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header>
+    <h1>🍽 What Can I Cook?</h1>
+    <p>Enter your ingredients and discover the best recipes</p>
+  </header>
+
+  <section class="search-box">
+    <input
+      type="text"
+      id="ingredientInput"
+      placeholder="Example: rice, egg, onion"
+    />
+    <button id="searchBtn">Search</button>
+  </section>
+
+  <section id="results" class="results"></section>
+
+  <!-- Scripts loaded at the END of body so functions are available -->
+  <script src="recipes.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
+
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f7f7f7;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: #f4f7f8;
+  color: #222;
+  line-height: 1.6;
+}
+
+header {
+  box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+  text-align: center;
+  background: linear-gradient(135deg, #16a34a, #0f766e);
+  padding: 50px 20px;
+  border-bottom-left-radius: 24px;
+  border-bottom-right-radius: 24px;
+  background: #16a34a;
+  color: white;
+  padding: 30px 20px;
+}
+
+.container {
+  width: 90%;
+  max-width: 1200px;
+  margin: auto;
+}
+
+.search-box {
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
+  display: flex;
+  background: white;
+  overflow: hidden;
+  margin-top: -30px;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+  justify-content: center;
+  gap: 10px;
+  padding: 30px;
+  flex-wrap: wrap;
+}
+
+input {
+  flex: 1;
+  min-width: 280px;
+  background: #fafafa;
+  width: 320px;
+  padding: 12px;
+  border: 1px solid #dcdcdc;
+  outline: none;
+  border-radius: 10px;
+  font-size: 16px;
+  transition: 0.3s ease;
+}
+
+input:focus {
+  border-color: #16a34a;
+  box-shadow: 0 0 0 4px rgba(22,163,74,0.08);
+}
+
+button {
+  padding: 12px 20px;
+  border: none;
+  background: #16a34a;
+  color: white;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+button {
+  transition: 0.3s ease;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  opacity: 0.95;
+}
+
+.section-title {
+  text-align: center;
+  margin-top: 40px;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 24px;
+  padding: 20px;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card {
+  animation: fadeUp 0.6s ease forwards;
+  border: 1px solid #eeeeee;
+  transition: 0.3s ease;
+  background: white;
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+}
+
+.card::before {
+  content: "✨ Recipe Suggestion";
+  display: block;
+  font-size: 13px;
+  color: #16a34a;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.card:hover {
+  transform: translateY(-8px) scale(1.02);
+}
+
+.card img {
+  transition: 0.4s ease;
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.card:hover img {
+  transform: scale(1.05);
+}
+
+.card h2 {
+  margin-top: 14px;
+  font-size: 22px;
+}
+
+.card p {
+  margin-top: 8px;
+  color: #555;
+}
+
+.card a {
+  display: inline-block;
+  margin-top: 10px;
+  text-decoration: none;
+  color: #16a34a;
+  font-weight: 600;
+  padding: 10px 14px;
+  background: #f0fdf4;
+  border-radius: 10px;
+}
+
+.filters {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 20px;
+}
+
+.filter-chip {
+  background: white;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid #ddd;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.filter-chip:hover {
+  border-color: #16a34a;
+}
+
+footer {
+  text-align: center;
+  padding: 30px 20px;
+  color: #666;
+  font-size: 14px;
+}
+
+.empty-message {
+  text-align: center;
+  font-size: 20px;
+  padding: 30px;
+}
+
+
+</style>
+
+<script>
+/* recipes.js */
+const recipes = [
+  {
+    name: "Idli",
+    type: "Breakfast",
+    ingredients: ["rice", "urad dal", "fenugreek", "salt", "water"],
+    image: "https://images.unsplash.com/photo-1589302168068-964664d93dc0",
+    page: "breakfast/idli.html",
+    time: "25 mins",
+    calories: "180 kcal",
+    veg: "Veg",
+    description: "Soft and healthy South Indian breakfast"
+  },
+  {
+    name: "Dosa",
+    type: "Breakfast",
+    ingredients: ["rice", "urad dal", "fenugreek", "oil", "salt", "water"],
+    image: "https://images.unsplash.com/photo-1630383249896-424e482df921",
+    page: "breakfast/dosa.html",
+    time: "20 mins",
+    calories: "220 kcal",
+    veg: "Veg",
+    description: "Crispy and delicious dosa"
+  },
+  {
+    name: "Egg Fried Rice",
+    type: "Lunch",
+    ingredients: ["rice", "egg", "onion", "garlic", "pepper", "soy sauce", "oil", "salt"],
+    image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b",
+    page: "lunch/egg-fried-rice.html",
+    time: "30 mins",
+    calories: "420 kcal",
+    veg: "Non-Veg",
+    description: "Quick and tasty lunch recipe"
+  },
+  {
+    name: "Biryani",
+    type: "Lunch",
+    ingredients: ["rice", "onion", "tomato", "ginger", "garlic", "curd", "mint", "coriander", "spices", "oil", "salt"],
+    image: "https://images.unsplash.com/photo-1631515243349-e0cb75fb8d3a",
+    page: "lunch/biryani.html",
+    time: "45 mins",
+    calories: "520 kcal",
+    veg: "Veg",
+    description: "Flavorful and rich biryani"
+  },
+  {
+    name: "Chapati",
+    type: "Dinner",
+    ingredients: ["wheat flour", "water", "salt", "oil"],
+    image: "https://images.unsplash.com/photo-1617093727343-374698b1b08d",
+    page: "dinner/chapati.html",
+    time: "15 mins",
+    calories: "200 kcal",
+    veg: "Veg",
+    description: "Light and simple dinner option"
+  }
+];
+
+
+
+/* script.js */
+function findRecipes() {
+  const inputElement = document.getElementById("ingredientInput");
+  const resultsDiv = document.getElementById("results");
+
+  if (!inputElement || !resultsDiv) {
+    console.error("Required DOM elements not found");
+    return;
+  }
+
+  const input = inputElement.value.trim().toLowerCase();
+
+  if (!input) {
+    resultsDiv.innerHTML = `<div class="empty-message">Please enter ingredients first 🍅</div>`;
+    return;
+  }
+
+  const userIngredients = input
+    .split(",")
+    .map(item => item.trim())
+    .filter(item => item !== "");
+
+  let matched = recipes.map(recipe => {
+    const score = recipe.ingredients.filter(item =>
+      userIngredients.includes(item.toLowerCase())
+    ).length;
+
+    return {
+      ...recipe,
+      score
+    };
+  });
+
+  matched = matched
+    .filter(recipe => recipe.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5);
+
+  if (matched.length === 0) {
+    resultsDiv.innerHTML = `<div class="empty-message">No recipes found 😢</div>`;
+    return;
+  }
+
+  resultsDiv.innerHTML = matched.map(recipe => `
+    <div class="card">
+      <img src="${recipe.image}" alt="${recipe.name}" />
+      <h2>${recipe.name}</h2>
+      <p><strong>${recipe.type}</strong></p>
+      <p><strong>Match Score:</strong> ${recipe.score}</p>
+      <p><strong>Cooking Time:</strong> ${recipe.time}</p>
+      <p>${recipe.description}</p>
+      <a href="3page.html">View Full Recipe →</a>
+    </div>
+  `).join("");
+}
+
+/* safer event binding instead of inline onclick */
+document.addEventListener("DOMContentLoaded", function () {
+  const searchBtn = document.getElementById("searchBtn");
+
+  if (searchBtn) {
+    searchBtn.addEventListener("click", findRecipes);
+  }
+});
+
+
+</script>
